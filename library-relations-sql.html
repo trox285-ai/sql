@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>محاكاة علاقات قاعدة بيانات المكتبة</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f7;
+      color: #222;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #555;
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      background: #f0f2ff;
+      border-radius: 12px;
+    }
+
+    .controls label {
+      font-weight: 600;
+    }
+
+    select, button {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: #4f46e5;
+      color: #fff;
+      font-weight: 600;
+      padding-inline: 16px;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .column {
+      background: #f9fafb;
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+      min-height: 160px;
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .column-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .column-hint {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      font-size: 0.85rem;
+      cursor: default;
+      transition: box-shadow 0.15s ease, transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card span.label {
+      font-weight: 600;
+      color: #4b5563;
+    }
+
+    .card.small {
+      font-size: 0.8rem;
+    }
+
+    .card.clickable {
+      cursor: pointer;
+    }
+
+    .card.clickable:hover {
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      transform: translateY(-1px);
+    }
+
+    .card.author-card {
+      border-right: 4px solid #4f46e5;
+    }
+
+    .card.book-card {
+      border-right: 4px solid #059669;
+    }
+
+    .card.publisher-card {
+      border-right: 4px solid #f59e0b;
+    }
+
+    .card.selected {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 1px #4f46e5;
+    }
+
+    .card.highlight {
+      background: #ecfdf3;
+      border-color: #059669;
+      box-shadow: 0 0 0 1px #059669;
+    }
+
+    .card.highlight-publisher {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1px #f59e0b;
+    }
+
+    .steps {
+      background: #f9fafb;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      font-size: 0.85rem;
+    }
+
+    .steps-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .steps ol {
+      margin: 4px 0 0;
+      padding-right: 20px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: #4b5563;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-color {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+
+    .legend-color.author {
+      background: #4f46e5;
+    }
+    .legend-color.book {
+      background: #059669;
+    }
+    .legend-color.publisher {
+      background: #f59e0b;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>محاكاة علاقات قاعدة بيانات المكتبة</h1>
+    <div class="subtitle">
+      اختر مؤلفًا (أو انقر على دار نشر) لترى كيف تسترجع قاعدة البيانات الكتب والعلاقات بين الجداول 👇
+    </div>
+
+    <!-- منطقة التحكم -->
+    <div class="controls">
+      <label for="authorSelect">اختر مؤلفًا:</label>
+      <select id="authorSelect">
+        <option value="">— اختر مؤلفًا لتطبيق الاستعلام —</option>
+      </select>
+      <button id="runQueryBtn">تنفيذ الاستعلام</button>
+      <button id="resetBtn" class="secondary">إعادة تعيين</button>
+    </div>
+
+    <!-- شبكة الأعمدة -->
+    <div class="grid">
+      <!-- المؤلفون -->
+      <div class="column">
+        <div class="column-header">
+          <div class="column-title">جدول المؤلفين (Authors)</div>
+          <span class="column-hint">انقر على المؤلف لاختياره</span>
+        </div>
+        <div class="cards" id="authorsContainer"></div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-color author"></span> مؤلف (مفتاح أساسي AuthorID)
+          </div>
+        </div>
+      </div>
+
+      <!-- الكتب -->
+      <div class="column">
+        <div class="column-header">
+          <div class="column-title">جدول الكتب (Books)</div>
+          <span class="column-hint">تُبرز الكتب المرتبطة بالمؤلف أو دار النشر</span>
+        </div>
+        <div class="cards" id="booksContainer"></div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-color book"></span> كتاب (يحمل AuthorID و PublisherID)
+          </div>
+        </div>
+      </div>
+
+      <!-- دور النشر -->
+      <div class="column">
+        <div class="column-header">
+          <div class="column-title">جدول دور النشر (Publishers)</div>
+          <span class="column-hint">انقر على دار نشر للاستعلام عن كتبها</span>
+        </div>
+        <div class="cards" id="publishersContainer"></div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-color publisher"></span> دار نشر (مفتاح أساسي PublisherID)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- خطوات الاستعلام -->
+    <div class="steps" id="stepsBox">
+      <div class="steps-title">خطوات تنفيذ الاستعلام (شرح مبسط):</div>
+      <ol id="stepsList">
+        <li>اختر مؤلفًا من القائمة أو بالنقر على بطاقة المؤلف، أو انقر على دار نشر.</li>
+        <li>سيبحث النظام في الجدول المناسب (المؤلفين أو دور النشر) عن السطر المطلوب.</li>
+        <li>ثم يستخدم رقم المؤلف AuthorID أو رقم الناشر PublisherID للعثور على الكتب المرتبطة.</li>
+        <li>بعدها يربط الكتب بالجداول الأخرى لعرض المؤلفين أو دور النشر ذات العلاقة.</li>
+      </ol>
+      <div style="margin-top: 6px; display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="tag"><span class="tag-dot"></span> هذا صندوق شرح فقط، لا يحتاج حفظ أوامر SQL</span>
+      </div>
+    </div>
+
+    <!-- صندوق كود SQL -->
+    <div class="steps" style="margin-top:16px;">
+      <div class="steps-title">الاستعلام SQL الذي ينفّذه النظام:</div>
+      <pre id="sqlBox" style="
+        background:#0f172a;
+        color:#e5e7eb;
+        padding:14px;
+        border-radius:12px;
+        overflow:auto;
+        font-size:0.8rem;
+        line-height:1.6;
+      ">
+-- اختر مؤلفًا أو انقر على دار نشر لعرض الاستعلام
+      </pre>
+      <div style="margin-top:6px;font-size:0.75rem;color:#6b7280;">
+        هذا الكود شرح توضيحي، الهدف منه فهم الفكرة وليس الحفظ 🌱
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // بيانات تجريبية (يمكن للمعلم تعديلها حسب حاجته)
+    // -----------------------------
+    const authors = [
+      { id: 1, name: "أحمد السالم", country: "السعودية" },
+      { id: 2, name: "نورة العلي", country: "الكويت" },
+      { id: 3, name: "سعيد الحارثي", country: "الإمارات" }
+    ];
+
+    const publishers = [
+      { id: 10, name: "دار المعرفة" },
+      { id: 20, name: "مكتبة النور" },
+      { id: 30, name: "مركز التعليم الحديث" }
+    ];
+
+    const books = [
+      // كتب أحمد السالم
+      { id: 100, title: "مدخل إلى قواعد البيانات", authorId: 1, publisherId: 10, volumeNo: 1 },
+      { id: 101, title: "مدخل إلى قواعد البيانات", authorId: 1, publisherId: 10, volumeNo: 2 },
+      { id: 102, title: "تصميم النظم المعلوماتية", authorId: 1, publisherId: 30, volumeNo: 1 },
+
+      // كتب نورة
+      { id: 200, title: "أساسيات البرمجة بلغة بايثون", authorId: 2, publisherId: 20, volumeNo: 1 },
+
+      // كتب سعيد
+      { id: 300, title: "مدخل إلى علوم البيانات", authorId: 3, publisherId: 30, volumeNo: 1 },
+      { id: 301, title: "تحليل البيانات في التعليم", authorId: 3, publisherId: 20, volumeNo: 1 }
+    ];
+
+    // متغير لتخزين المؤلف الحالي المختار
+    let selectedAuthorId = null;
+
+    // عناصر DOM
+    const authorsContainer = document.getElementById("authorsContainer");
+    const booksContainer = document.getElementById("booksContainer");
+    const publishersContainer = document.getElementById("publishersContainer");
+    const authorSelect = document.getElementById("authorSelect");
+    const runQueryBtn = document.getElementById("runQueryBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const stepsList = document.getElementById("stepsList");
+    const sqlBox = document.getElementById("sqlBox");
+
+    // -----------------------------
+    // دوال لإنشاء البطاقات
+    // -----------------------------
+    function renderAuthors() {
+      authorsContainer.innerHTML = "";
+      authorSelect.innerHTML = '<option value="">— اختر مؤلفًا لتطبيق الاستعلام —</option>';
+
+      authors.forEach(author => {
+        const card = document.createElement("div");
+        card.className = "card author-card clickable";
+        card.dataset.authorId = author.id;
+
+        card.innerHTML = `
+          <div><span class="label">الاسم:</span> ${author.name}</div>
+          <div><span class="label">رقم المؤلف (AuthorID):</span> ${author.id}</div>
+          <div class="small"><span class="label">البلد:</span> ${author.country}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          selectedAuthorId = author.id;
+          authorSelect.value = String(author.id);
+          applyAuthorQuery();
+        });
+
+        authorsContainer.appendChild(card);
+
+        const option = document.createElement("option");
+        option.value = String(author.id);
+        option.textContent = `${author.name} (AuthorID: ${author.id})`;
+        authorSelect.appendChild(option);
+      });
+    }
+
+    function renderBooks() {
+      booksContainer.innerHTML = "";
+      books.forEach(book => {
+        const card = document.createElement("div");
+        card.className = "card book-card";
+        card.dataset.bookId = book.id;
+        card.dataset.authorId = book.authorId;
+        card.dataset.publisherId = book.publisherId;
+
+        const author = authors.find(a => a.id === book.authorId);
+        const publisher = publishers.find(p => p.id === book.publisherId);
+
+        card.innerHTML = `
+          <div><span class="label">عنوان الكتاب:</span> ${book.title}</div>
+          <div class="small">
+            <span class="label">رقم الكتاب (BookID):</span> ${book.id}
+          </div>
+          <div class="small">
+            <span class="label">المؤلف:</span> ${author ? author.name : "غير معروف"} 
+            &nbsp;|&nbsp; <span class="label">AuthorID:</span> ${book.authorId}
+          </div>
+          <div class="small">
+            <span class="label">دار النشر:</span> ${publisher ? publisher.name : "غير معروفة"}
+            &nbsp;|&nbsp; <span class="label">PublisherID:</span> ${book.publisherId}
+          </div>
+          <div class="small">
+            <span class="label">رقم المجلد (Volume):</span> ${book.volumeNo}
+          </div>
+        `;
+
+        booksContainer.appendChild(card);
+      });
+    }
+
+    function renderPublishers() {
+      publishersContainer.innerHTML = "";
+      publishers.forEach(pub => {
+        const card = document.createElement("div");
+        card.className = "card publisher-card clickable";
+        card.dataset.publisherId = pub.id;
+
+        card.innerHTML = `
+          <div><span class="label">اسم دار النشر:</span> ${pub.name}</div>
+          <div class="small"><span class="label">PublisherID:</span> ${pub.id}</div>
+        `;
+
+        card.addEventListener("click", () => {
+          // إلغاء اختيار المؤلف عند استعلام دار نشر
+          selectedAuthorId = null;
+          authorSelect.value = "";
+          applyPublisherQuery(pub.id);
+        });
+
+        publishersContainer.appendChild(card);
+      });
+    }
+
+    // -----------------------------
+    // دوال مساعدة للتحديد / إعادة التعيين
+    // -----------------------------
+    function clearHighlights() {
+      document.querySelectorAll(".card").forEach(card => {
+        card.classList.remove("selected", "highlight", "highlight-publisher");
+      });
+    }
+
+    function resetExplanation() {
+      stepsList.innerHTML = `
+        <li>اختر مؤلفًا من القائمة أو بالنقر على بطاقة المؤلف، أو انقر على دار نشر.</li>
+        <li>سيبحث النظام في الجدول المناسب (المؤلفين أو دور النشر) عن السطر المطلوب.</li>
+        <li>ثم يستخدم رقم المؤلف AuthorID أو رقم الناشر PublisherID للعثور على الكتب المرتبطة.</li>
+        <li>بعدها يربط الكتب بالجداول الأخرى لعرض المؤلفين أو دور النشر ذات العلاقة.</li>
+      `;
+    }
+
+    function resetSQLBox() {
+      sqlBox.textContent = "-- اختر مؤلفًا أو انقر على دار نشر لعرض الاستعلام";
+    }
+
+    function updateSQLForAuthor(author) {
+      if (!author) {
+        resetSQLBox();
+        return;
+      }
+
+      sqlBox.textContent = `
+SELECT 
+  Books.Title AS عنوان_الكتاب,
+  Books.VolumeNo AS رقم_المجلد,
+  Publishers.PublisherName AS دار_النشر
+FROM Books
+JOIN Authors 
+  ON Books.AuthorID = Authors.AuthorID
+JOIN Publishers 
+  ON Books.PublisherID = Publishers.PublisherID
+WHERE Authors.AuthorName = '${author.name}';
+      `.trim();
+    }
+
+    function updateSQLForPublisher(publisher) {
+      if (!publisher) {
+        resetSQLBox();
+        return;
+      }
+
+      sqlBox.textContent = `
+SELECT 
+  Books.Title AS عنوان_الكتاب,
+  Authors.AuthorName AS المؤلف
+FROM Books
+JOIN Authors 
+  ON Books.AuthorID = Authors.AuthorID
+JOIN Publishers 
+  ON Books.PublisherID = Publishers.PublisherID
+WHERE Publishers.PublisherName = '${publisher.name}';
+      `.trim();
+    }
+
+    // -----------------------------
+    // استعلام حسب المؤلف
+    // -----------------------------
+    function applyAuthorQuery() {
+      if (!selectedAuthorId) return;
+
+      clearHighlights();
+
+      const author = authors.find(a => a.id === selectedAuthorId);
+      if (!author) return;
+
+      // 1) تمييز بطاقة المؤلف
+      document.querySelectorAll(".author-card").forEach(card => {
+        if (Number(card.dataset.authorId) === selectedAuthorId) {
+          card.classList.add("selected");
+        }
+      });
+
+      // 2) تمييز الكتب المرتبطة بالمؤلف
+      const relatedBooks = [];
+      document.querySelectorAll(".book-card").forEach(card => {
+        const aId = Number(card.dataset.authorId);
+        if (aId === selectedAuthorId) {
+          card.classList.add("highlight");
+          relatedBooks.push(Number(card.dataset.publisherId));
+        }
+      });
+
+      // 3) تمييز دور النشر المرتبطة بكتب هذا المؤلف
+      const usedPublisherIds = Array.from(new Set(relatedBooks));
+      document.querySelectorAll(".publisher-card").forEach(card => {
+        const pId = Number(card.dataset.publisherId);
+        if (usedPublisherIds.includes(pId)) {
+          card.classList.add("highlight-publisher");
+        }
+      });
+
+      // 4) تحديث الشرح النصي للخطوات
+      const authorName = author.name;
+      const booksForAuthor = books.filter(b => b.authorId === selectedAuthorId);
+      stepsList.innerHTML = "";
+
+      const step1 = document.createElement("li");
+      step1.innerHTML = `يستقبل النظام استعلامًا من المستخدم: <strong>"أعطني كل الكتب التي ألّفها: ${authorName}"</strong>.`;
+      const step2 = document.createElement("li");
+      step2.innerHTML = `يبحث النظام في جدول <strong>المؤلفين (Authors)</strong> عن السطر الذي يحتوي الاسم <strong>${authorName}</strong> ثم يحصل على <strong>رقم المؤلف (AuthorID = ${author.id})</strong>.`;
+      const step3 = document.createElement("li");
+      step3.innerHTML = `ينتقل النظام إلى جدول <strong>الكتب (Books)</strong> ويجلب كل الصفوف التي تحتوي على <strong>AuthorID = ${author.id}</strong> (${booksForAuthor.length} كتاب/كتب).`;
+      const step4 = document.createElement("li");
+      step4.innerHTML = `من خلال كل كتاب، يقرأ النظام <strong>PublisherID</strong> ثم يربطه بجدول <strong>دور النشر (Publishers)</strong> لعرض أسماء دور النشر المستخدمة.`;
+
+      stepsList.append(step1, step2, step3, step4);
+
+      // 5) تحديث كود SQL
+      updateSQLForAuthor(author);
+    }
+
+    // -----------------------------
+    // استعلام حسب دار النشر
+    // -----------------------------
+    function applyPublisherQuery(publisherId) {
+      clearHighlights();
+
+      const publisher = publishers.find(p => p.id === publisherId);
+      if (!publisher) return;
+
+      // 1) تمييز دار النشر
+      document.querySelectorAll(".publisher-card").forEach(card => {
+        if (Number(card.dataset.publisherId) === publisherId) {
+          card.classList.add("selected");
+        }
+      });
+
+      // 2) تمييز الكتب التابعة لدار النشر
+      const relatedAuthors = [];
+      document.querySelectorAll(".book-card").forEach(card => {
+        if (Number(card.dataset.publisherId) === publisherId) {
+          card.classList.add("highlight");
+          relatedAuthors.push(Number(card.dataset.authorId));
+        }
+      });
+
+      // 3) تمييز المؤلفين المرتبطين بهذه الكتب
+      const uniqueAuthorIds = Array.from(new Set(relatedAuthors));
+      document.querySelectorAll(".author-card").forEach(card => {
+        if (uniqueAuthorIds.includes(Number(card.dataset.authorId))) {
+          card.classList.add("highlight");
+        }
+      });
+
+      // 4) تحديث خطوات الشرح
+      stepsList.innerHTML = "";
+
+      const step1 = document.createElement("li");
+      step1.innerHTML = `يستقبل النظام الاستعلام: <strong>"أعطني كل الكتب الصادرة عن دار النشر: ${publisher.name}"</strong>.`;
+      const step2 = document.createElement("li");
+      step2.innerHTML = `يبحث النظام في جدول <strong>دور النشر (Publishers)</strong> عن السطر الذي يحمل <strong>PublisherName = ${publisher.name}</strong> ثم يحصل على <strong>PublisherID = ${publisher.id}</strong>.`;
+      const step3 = document.createElement("li");
+      step3.innerHTML = `ينتقل إلى جدول <strong>الكتب (Books)</strong> ويجلب كل الكتب التي تحمل <strong>PublisherID = ${publisher.id}</strong>.`;
+      const step4 = document.createElement("li");
+      step4.innerHTML = `من الكتب المسترجعة، يربط النظام <strong>AuthorID</strong> بجدول <strong>المؤلفين (Authors)</strong> لعرض أسماء المؤلفين الذين نشروا في هذه الدار.`;
+
+      stepsList.append(step1, step2, step3, step4);
+
+      // 5) تحديث SQL
+      updateSQLForPublisher(publisher);
+    }
+
+    // -----------------------------
+    // أحداث الواجهة
+    // -----------------------------
+    authorSelect.addEventListener("change", () => {
+      const value = authorSelect.value;
+      if (value) {
+        selectedAuthorId = Number(value);
+        applyAuthorQuery();
+      } else {
+        selectedAuthorId = null;
+        clearHighlights();
+        resetExplanation();
+        resetSQLBox();
+      }
+    });
+
+    runQueryBtn.addEventListener("click", () => {
+      if (!authorSelect.value) {
+        alert("الرجاء اختيار مؤلف أولًا من القائمة.");
+        return;
+      }
+      selectedAuthorId = Number(authorSelect.value);
+      applyAuthorQuery();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      selectedAuthorId = null;
+      authorSelect.value = "";
+      clearHighlights();
+      resetExplanation();
+      resetSQLBox();
+    });
+
+    // -----------------------------
+    // تهيئة التطبيق عند التحميل
+    // -----------------------------
+    function init() {
+      renderAuthors();
+      renderBooks();
+      renderPublishers();
+      resetExplanation();
+      resetSQLBox();
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
